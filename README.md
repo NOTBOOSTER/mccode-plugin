@@ -8,8 +8,8 @@ Minecraft-first [opencode](https://github.com/anomalyco/opencode) plugin. Adds a
 # 1. install opencode + plugin in one go
 npm i -g opencode-ai mccode-plugin
 
-# 2. register plugin (one of these)
-opencode plugin add mccode-plugin
+# 2. register plugin
+opencode plugin mccode-plugin -g
 # or manually add to ~/.config/opencode/opencode.json:
 # { "plugin": ["mccode-plugin"] }
 ```
@@ -17,7 +17,7 @@ opencode plugin add mccode-plugin
 Already have opencode? Just:
 
 ```bash
-opencode plugin install mccode-plugin
+opencode plugin mccode-plugin -g
 ```
 
 > Requires `opencode >=1.18.0`, `Node >=22` or `Bun >=1.4`.
