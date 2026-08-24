@@ -1,0 +1,5 @@
+Start a new Minecraft project for this idea: $ARGUMENTS
+
+Follow your full intake flow: interview me with multiple-choice questions (edition, project type, platform, target version verified online, build tool with recommendation, dependency plugins/libraries). Research current versions online before proposing anything. Then create `plans/<feature-slug>/README.md` with a decisions table (including source URLs) and a step checklist BEFORE writing any code, and start on step 1.
+
+If the idea above already answers some of these questions, skip those questions.

@@ -1,0 +1,1 @@
+Read every README.md under plans/ in this project and report progress. For each plan give: the goal in one plain-language line, steps done, steps left, open issues, and what you recommend doing next. If there are no plan folders, say so and suggest running `/new <idea>` to start one. Keep it short.

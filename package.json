@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "mccode-plugin",
+  "version": "1.0.0",
+  "description": "Minecraft plugin creation for opencode — Paper/Spigot/Purpur/Folia plugins, Fabric/NeoForge mods, Skript, Bedrock addons, Discord bots. Built on top of opencode.",
+  "type": "module",
+  "license": "MIT",
+  "author": "NOTBOOSTER",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NOTBOOSTER/mccode-plugin.git"
+  },
+  "keywords": ["minecraft", "paper", "spigot", "fabric", "opencode", "plugin", "mccode"],
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/index.ts",
+    "./v2/effect": "./src/index.ts",
+    "./v2/promise": "./src/promise.ts"
+  },
+  "main": "./src/index.ts",
+  "files": ["src", "package.json", "README.md", "LICENSE"],
+  "homepage": "https://github.com/NOTBOOSTER/mccode-plugin#readme",
+  "bugs": {
+    "url": "https://github.com/NOTBOOSTER/mccode-plugin/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "opencode": ">=1.18.0"
+  },
+  "peerDependencies": {
+    "effect": ">=3.0.0"
+  }
+}
