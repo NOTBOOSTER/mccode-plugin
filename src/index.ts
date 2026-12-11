@@ -1,64 +1,80 @@
-import { define } from "@opencode-ai/plugin/v2/effect"
+import type { Config, Plugin as LegacyPlugin } from "@opencode-ai/plugin"
+import { define, type Plugin as EffectPlugin } from "@opencode-ai/plugin/v2/effect"
 import { Effect } from "effect"
+import {
+  AGENT_DESCRIPTION,
+  COMMAND_NEW_DESCRIPTION,
+  COMMAND_STATUS_DESCRIPTION,
+  PLUGIN_ID,
+  loadPluginAssets,
+  registerV2Commands,
+  registerV2Skills,
+} from "./assets.js"
 
-export const Plugin: any = define({
-  id: "mccode",
-  effect: Effect.fn(function* (ctx) {
-    const PROMPT_MC = yield* Effect.promise(() => Bun.file(new URL("./prompt/mc.txt", import.meta.url)).text())
-    const PROMPT_NEW = yield* Effect.promise(() => Bun.file(new URL("./command/new.txt", import.meta.url)).text())
-    const PROMPT_MCSTATUS = yield* Effect.promise(() => Bun.file(new URL("./command/mcstatus.txt", import.meta.url)).text())
-    yield* ctx.agent.transform((draft) => {
-      draft.update("minecraft", (agent) => {
-        agent.description =
-          "Minecraft development plugin — Tab to select minecraft. Interviews you (platform, version, build tool, dependencies), verifies versions online, plans under plans/, then builds Paper/Spigot/Purpur/Folia plugins, Fabric/NeoForge mods, Skript, Bedrock addons or Discord bots."
-        agent.mode = "all"
-        agent.prompt = PROMPT_MC
-        agent.hidden = false
+type LegacyConfig = Config & {
+  skills?: {
+    paths?: string[]
+    urls?: string[]
+  }
+}
+
+type HybridPlugin = EffectPlugin & {
+  readonly server: LegacyPlugin
+}
+
+const effectPlugin = define({
+  id: PLUGIN_ID,
+  effect: (ctx) =>
+    Effect.gen(function* () {
+      const assets = yield* Effect.promise(() => loadPluginAssets())
+      yield* ctx.agent.transform((draft) => {
+        draft.update("minecraft", (agent) => {
+          agent.description = AGENT_DESCRIPTION
+          agent.mode = "all"
+          agent.system = assets.promptMc
+          agent.hidden = false
+        })
       })
-    })
-    yield* ctx.command.transform((draft) => {
-      draft.remove("new")
-      draft.update("mcnew", (cmd) => {
-        cmd.description = "Start a new Minecraft project — interviews, verifies versions, then plans and builds"
-        cmd.agent = "minecraft"
-        cmd.template = PROMPT_NEW
+      yield* ctx.command.transform((draft) => {
+        registerV2Commands(draft, "minecraft", assets)
       })
-      draft.update("mcstatus", (cmd) => {
-        cmd.description = "Report Minecraft plan progress under plans/"
-        cmd.agent = "minecraft"
-        cmd.template = PROMPT_MCSTATUS
+      yield* ctx.skill.transform((draft) => {
+        registerV2Skills(draft, assets)
       })
-    })
-  }),
+    }),
 })
-// Legacy server for old opencode loader — same via config
-Plugin.server = async () => {
-  const PROMPT_MC = await Bun.file(new URL("./prompt/mc.txt", import.meta.url)).text()
-  const PROMPT_NEW = await Bun.file(new URL("./command/new.txt", import.meta.url)).text()
-  const PROMPT_MCSTATUS = await Bun.file(new URL("./command/mcstatus.txt", import.meta.url)).text()
+
+const serverPlugin: LegacyPlugin = async () => {
+  const assets = await loadPluginAssets()
   return {
-    config: async (config: any) => {
+    config: async (config: LegacyConfig) => {
       if (!config.agent) config.agent = {}
       config.agent["minecraft"] = {
-        description:
-          "Minecraft development plugin — Tab to select minecraft. Interviews you (platform, version, build tool, dependencies), verifies versions online, plans under plans/, then builds Paper/Spigot/Purpur/Folia plugins, Fabric/NeoForge mods, Skript, Bedrock addons or Discord bots.",
+        description: AGENT_DESCRIPTION,
         mode: "all",
-        prompt: PROMPT_MC,
+        prompt: assets.promptMc,
         hidden: false,
       }
       if (!config.command) config.command = {}
       delete config.command["new"]
       config.command["mcnew"] = {
-        description: "Start a new Minecraft project — interviews, verifies versions, then plans and builds",
+        description: COMMAND_NEW_DESCRIPTION,
         agent: "minecraft",
-        template: PROMPT_NEW,
+        template: assets.promptNew,
       }
       config.command["mcstatus"] = {
-        description: "Report Minecraft plan progress under plans/",
+        description: COMMAND_STATUS_DESCRIPTION,
         agent: "minecraft",
-        template: PROMPT_MCSTATUS,
+        template: assets.promptMcStatus,
+      }
+      if (!config.skills) config.skills = {}
+      if (!config.skills.paths) config.skills.paths = []
+      if (!config.skills.paths.includes(assets.skillsDir)) {
+        config.skills.paths.push(assets.skillsDir)
       }
     },
   }
 }
+
+export const Plugin: HybridPlugin = Object.assign(effectPlugin, { server: serverPlugin })
 export default Plugin

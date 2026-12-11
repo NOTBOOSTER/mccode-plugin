@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "mccode-plugin",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "description": "Minecraft plugin creation for opencode — Paper/Spigot/Purpur/Folia plugins, Fabric/NeoForge mods, Skript, Bedrock addons, Discord bots. Built on top of opencode.",
   "type": "module",
   "license": "MIT",
@@ -18,7 +18,7 @@
     "./v2/promise": "./src/promise.ts"
   },
   "main": "./src/index.ts",
-  "files": ["src", "package.json", "README.md", "LICENSE"],
+  "files": ["src", "skills", "package.json", "README.md", "LICENSE"],
   "homepage": "https://github.com/NOTBOOSTER/mccode-plugin#readme",
   "bugs": {
     "url": "https://github.com/NOTBOOSTER/mccode-plugin/issues"
@@ -29,11 +29,18 @@
   "engines": {
     "opencode": ">=1.18.0"
   },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
   "dependencies": {
     "@opencode-ai/plugin": "^1.18.0",
-    "effect": "^3.0.0"
+    "effect": "^4.0.0-beta.83"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
   },
   "peerDependencies": {
-    "effect": ">=3.0.0"
+    "effect": ">=4.0.0-beta.0"
   }
 }
